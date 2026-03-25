@@ -1,0 +1,379 @@
+/* ─── Reset & Base ─── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --gold-light:   #e8c97b;
+  --gold-mid:     #c9a84c;
+  --gold-deep:    #8a6820;
+  --gold-shimmer: #f5e0a0;
+
+  --bg-dark:      #0b0b0e;
+  --bg-panel:     #111117;
+  --bg-card:      #16161e;
+  --bg-btn-num:   #1c1c26;
+  --bg-btn-fn:    #22222e;
+  --bg-btn-op:    #1e1a0e;
+
+  --text-primary: #f0e8d0;
+  --text-dim:     #6e6860;
+  --text-result:  #fdf4e3;
+
+  --border-subtle: rgba(200,170,80,0.12);
+  --border-glow:   rgba(200,170,80,0.35);
+
+  --shadow-card:  0 40px 120px rgba(0,0,0,0.8), 0 0 0 1px var(--border-subtle);
+  --shadow-btn:   0 4px 16px rgba(0,0,0,0.5);
+
+  --radius-card:  28px;
+  --radius-btn:   16px;
+
+  --font-display: 'Cormorant Garamond', serif;
+  --font-mono:    'DM Mono', monospace;
+}
+
+body {
+  background: var(--bg-dark);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  overflow: hidden;
+}
+
+/* ─── Background Atmosphere ─── */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(200,170,80,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(200,170,80,0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-glow {
+  position: fixed;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200,168,76,0.08) 0%, transparent 70%);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 0;
+  animation: pulseGlow 6s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
+  50%       { opacity: 1;   transform: translate(-50%, -50%) scale(1.12); }
+}
+
+/* ─── Wrapper ─── */
+.wrapper {
+  position: relative;
+  z-index: 10;
+  animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(32px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ─── Calculator Body ─── */
+.calc-container {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border-subtle);
+  padding: 28px 24px 26px;
+  width: 340px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Gold seam on top */
+.calc-container::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 24px; right: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-mid), transparent);
+  opacity: 0.7;
+}
+
+/* Subtle inner sheen */
+.calc-container::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.025) 0%, transparent 100%);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  pointer-events: none;
+}
+
+/* ─── Header ─── */
+.calc-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding: 0 4px;
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  background: linear-gradient(135deg, var(--gold-shimmer), var(--gold-mid));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.model {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 300;
+  letter-spacing: 0.15em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+/* ─── Display ─── */
+.display-area {
+  background: var(--bg-panel);
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  padding: 18px 20px 14px;
+  min-height: 102px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.display-area::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(200,168,76,0.04) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.expression {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+  min-height: 18px;
+  transition: all 0.2s ease;
+  word-break: break-all;
+  text-align: right;
+}
+
+.result {
+  font-family: var(--font-display);
+  font-size: 52px;
+  font-weight: 300;
+  color: var(--text-result);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  transition: all 0.15s ease;
+  word-break: break-all;
+  text-align: right;
+  max-width: 100%;
+}
+
+.result.shrink  { font-size: 36px; }
+.result.smaller { font-size: 26px; }
+
+/* ─── Divider ─── */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-glow), transparent);
+  margin-bottom: 20px;
+  opacity: 0.5;
+}
+
+/* ─── Keypad ─── */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+/* ─── Buttons ─── */
+.btn {
+  all: unset;
+  cursor: pointer;
+  border-radius: var(--radius-btn);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 400;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+  user-select: none;
+  overflow: hidden;
+  box-shadow: var(--shadow-btn);
+  border: 1px solid transparent;
+}
+
+/* Inner gloss layer */
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, rgba(255,255,255,0.06) 0%, transparent 55%);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Ripple */
+.btn::after {
+  content: '';
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 50%;
+  transform: scale(0);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.4s ease, opacity 0.4s ease;
+}
+
+.btn.ripple::after {
+  transform: scale(2.5);
+  opacity: 0;
+  transition: transform 0.4s ease, opacity 0.4s ease;
+}
+
+/* Number buttons */
+.btn-num {
+  background: var(--bg-btn-num);
+  color: var(--text-primary);
+  border-color: rgba(255,255,255,0.04);
+}
+
+.btn-num:hover {
+  background: #22222f;
+  border-color: rgba(255,255,255,0.08);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+}
+
+.btn-num:active {
+  transform: translateY(1px) scale(0.97);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+
+/* Function buttons (AC, ±, %) */
+.btn-fn {
+  background: var(--bg-btn-fn);
+  color: var(--gold-light);
+  border-color: rgba(200,168,76,0.08);
+  font-size: 16px;
+}
+
+.btn-fn:hover {
+  background: #282836;
+  border-color: rgba(200,168,76,0.2);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5), 0 0 12px rgba(200,168,76,0.08);
+}
+
+.btn-fn:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+/* Operator buttons */
+.btn-op {
+  background: linear-gradient(160deg, #272210, #1a1608);
+  color: var(--gold-mid);
+  border-color: rgba(200,168,76,0.15);
+  font-size: 22px;
+  font-weight: 300;
+}
+
+.btn-op:hover {
+  background: linear-gradient(160deg, #332c12, #231e09);
+  color: var(--gold-shimmer);
+  border-color: var(--border-glow);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5), 0 0 20px rgba(200,168,76,0.12);
+}
+
+.btn-op:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+.btn-op.active {
+  background: linear-gradient(160deg, var(--gold-mid), var(--gold-deep));
+  color: #0d0b04;
+  border-color: var(--gold-light);
+  box-shadow: 0 0 24px rgba(200,168,76,0.3), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+
+/* Equals button */
+.btn-equals {
+  background: linear-gradient(145deg, var(--gold-light), var(--gold-mid), var(--gold-deep));
+  color: #0d0b04;
+  font-size: 24px;
+  font-weight: 300;
+  border-color: var(--gold-shimmer);
+  box-shadow: 0 6px 24px rgba(200,168,76,0.3), 0 2px 8px rgba(0,0,0,0.4);
+  font-family: var(--font-display);
+}
+
+.btn-equals::before {
+  background: linear-gradient(160deg, rgba(255,255,255,0.25) 0%, transparent 50%);
+}
+
+.btn-equals:hover {
+  background: linear-gradient(145deg, var(--gold-shimmer), var(--gold-light), var(--gold-mid));
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(200,168,76,0.4), 0 4px 12px rgba(0,0,0,0.4);
+}
+
+.btn-equals:active {
+  transform: translateY(1px) scale(0.97);
+  box-shadow: 0 4px 16px rgba(200,168,76,0.25);
+}
+
+/* Wide zero button */
+.btn-wide {
+  grid-column: span 2;
+  justify-content: flex-start;
+  padding-left: 26px;
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 400px) {
+  .calc-container { width: 300px; padding: 22px 18px 20px; }
+  .btn            { height: 60px; font-size: 16px; }
+  .result         { font-size: 44px; }
+  .keypad         { gap: 8px; }
+}
